@@ -2,39 +2,78 @@
 
 
 #include "IgnisPlayerCharacter.h"
+
 #include "Camera/CameraComponent.h"
+#include "Components/IgnisCharMovComp.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 
 
-AIgnisPlayerCharacter::AIgnisPlayerCharacter()
+AIgnisPlayerCharacter::AIgnisPlayerCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UIgnisCharMovComp>(ACharacter::CharacterMovementComponentName))
 {
 	PrimaryActorTick.bCanEverTick = true;
-	SpringArmComp = CreateDefaultSubobject<USpringArmComponent>("SpringArmComp");
+	
+	SpringArmComp = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArmComp"));
 	SpringArmComp->SetupAttachment(RootComponent);
-    SpringArmComp->bUsePawnControlRotation = true; 
-    SpringArmComp->TargetArmLength = 400.f;
+	SpringArmComp->TargetArmLength = 700.f;
+	SpringArmComp->bUsePawnControlRotation = true;
+	SpringArmComp->SetRelativeRotation(FRotator(-45.f, 0.f, 0.f));
+	SpringArmComp->bDoCollisionTest = true;
 	
-	CameraComp = CreateDefaultSubobject<UCameraComponent>("CameraComp");
+	CameraComp = CreateDefaultSubobject<UCameraComponent>(TEXT("CameraComp"));
 	CameraComp->SetupAttachment(SpringArmComp);
-	CameraComp -> bUsePawnControlRotation = false;
-}
-
-// Called when the game starts or when spawned
-void AIgnisPlayerCharacter::BeginPlay()
-{
-	Super::BeginPlay();
 	
+	// Camera rotates with the controller, character rotates toward movement
+	bUseControllerRotationYaw = false;
+	bUseControllerRotationPitch = false;
+	bUseControllerRotationRoll = false;
+	
+	JumpMaxCount = 1; // potentially change to double jump
 }
 
-// Called every frame
-void AIgnisPlayerCharacter::Tick(float DeltaTime)
+void AIgnisPlayerCharacter::Move(const FVector2D& Input)
 {
-	Super::Tick(DeltaTime);
+	if (!Controller)
+	{
+		return;
+	}
+
+	// Move to where the camera is facing
+	const FRotator YawRotation(0.f, Controller->GetControlRotation().Yaw, 0.f);
+	const FVector Forward = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+	const FVector Right = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+
+	AddMovementInput(Forward, Input.Y);
+	AddMovementInput(Right, Input.X);
 }
 
-// Called to bind functionality to input
-void AIgnisPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+void AIgnisPlayerCharacter::Look(const FVector2D& Input)
 {
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
+	AddControllerYawInput(Input.X);
+	AddControllerPitchInput(Input.Y);
 }
+
+void AIgnisPlayerCharacter::StartRun()
+{
+	if (UIgnisCharMovComp* MovComp = GetIgnisCharMovComp())
+	{
+		MovComp->SetRunning(true);
+	}
+}
+
+void AIgnisPlayerCharacter::StopRun()
+{
+	if (UIgnisCharMovComp* MovComp = GetIgnisCharMovComp())
+	{
+		MovComp->SetRunning(false);
+	}
+}
+
+UIgnisCharMovComp* AIgnisPlayerCharacter::GetIgnisCharMovComp() const
+{
+	return Cast<UIgnisCharMovComp>(GetCharacterMovement());
+}
+
+
 

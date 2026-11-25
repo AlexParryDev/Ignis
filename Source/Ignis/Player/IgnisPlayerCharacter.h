@@ -3,11 +3,16 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "InputMappingContext.h"
 #include "GameFramework/Character.h"
 #include "IgnisPlayerCharacter.generated.h"
 
+struct FInputActionValue;
+class UInputAction;
 class UCameraComponent;
 class USpringArmComponent;
+struct FInputActionInstance;
+class UIgnisCharMovComp;
 
 UCLASS()
 class IGNIS_API AIgnisPlayerCharacter : public ACharacter
@@ -15,14 +20,23 @@ class IGNIS_API AIgnisPlayerCharacter : public ACharacter
 	GENERATED_BODY()
 
 public:
-	AIgnisPlayerCharacter();
-	virtual void Tick(float DeltaTime) override;
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
-protected:
-	virtual void BeginPlay() override;
-UPROPERTY(VisibleAnywhere, Category = "Component")
+	AIgnisPlayerCharacter(const FObjectInitializer& ObjectInitializer);
+	
+	// Called by the PlayerController
+	void Move(const FVector2D& Input);
+	void Look(const FVector2D& Input);
+	void StartRun();
+	void StopRun();
+	UIgnisCharMovComp* GetIgnisCharMovComp() const;
+	
+	
+	UPROPERTY(VisibleAnywhere, Category = "Component")
 	TObjectPtr<UCameraComponent> CameraComp;
-UPROPERTY(VisibleAnywhere, Category = "Component")
+	UPROPERTY(VisibleAnywhere, Category = "Component")
 	TObjectPtr<USpringArmComponent> SpringArmComp;
+	UPROPERTY(EditDefaultsOnly, Category="Input")
+	TObjectPtr<UInputAction> Input_Move;
+	UPROPERTY(EditDefaultsOnly, Category="Input")
+	TObjectPtr<UInputAction> Input_Look;
+	
 };
