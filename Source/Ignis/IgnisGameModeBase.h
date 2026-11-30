@@ -13,5 +13,16 @@ UCLASS()
 class IGNIS_API AIgnisGameModeBase : public AGameModeBase
 {
 	GENERATED_BODY()
-	
+public:
+	AIgnisGameModeBase();
+
+protected:
+	// Set these in the Blueprint
+	UPROPERTY(EditDefaultsOnly, Category = "Character")
+	TSubclassOf<APawn> TallCharacter;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Character")
+	TSubclassOf<APawn> SmallCharacter;
 };
+	
+

@@ -1,13 +1,18 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "IgnisPlayerController.h"
 
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "IgnisPlayerCharacter.h"
+#include "Components/IgnisInteractionComp.h"
 
 class UEnhancedInputLocalPlayerSubsystem;
+
+AIgnisPlayerController::AIgnisPlayerController()
+{
+	InteractionComp = CreateDefaultSubobject<UIgnisInteractionComp>(TEXT("InteractionComp"));
+}
 
 void AIgnisPlayerController::BeginPlay()
 {
@@ -26,6 +31,7 @@ void AIgnisPlayerController::SetupInputComponent()
 		EnhancedInputComp->BindAction(JumpAction, ETriggerEvent::Completed, this, &AIgnisPlayerController::HandleJumpCompleted);
 		EnhancedInputComp->BindAction(RunAction, ETriggerEvent::Started, this, &AIgnisPlayerController::HandleRunStarted);
 		EnhancedInputComp->BindAction(RunAction, ETriggerEvent::Completed, this, &AIgnisPlayerController::HandleRunCompleted);
+		EnhancedInputComp->BindAction(Input_Interact, ETriggerEvent::Triggered, this, &AIgnisPlayerController::StartInteract);
 	}
 }
 
@@ -75,6 +81,11 @@ void AIgnisPlayerController::HandleRunCompleted()
 	{
 		IgnisCharacter->StopRun();
 	}
+}
+
+void AIgnisPlayerController::StartInteract()
+{
+	InteractionComp->Interact();
 }
 
 AIgnisPlayerCharacter* AIgnisPlayerController::GetIgnisCharacter() const

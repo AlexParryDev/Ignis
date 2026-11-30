@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "IgnisPlayerController.generated.h"
 
+class UIgnisInteractionComp;
 struct FInputActionValue;
 class AIgnisPlayerCharacter;
 class UInputAction;
@@ -20,6 +21,7 @@ class IGNIS_API AIgnisPlayerController : public APlayerController
 	GENERATED_BODY()
 	
 public:
+	AIgnisPlayerController();
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
 	
@@ -30,6 +32,7 @@ private:
 	void HandleJumpCompleted();
 	void HandleRunStarted();
 	void HandleRunCompleted();
+	void StartInteract();
 
 	AIgnisPlayerCharacter* GetIgnisCharacter() const;
 
@@ -47,6 +50,12 @@ private:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> RunAction;
+	
+	UPROPERTY(EditDefaultsOnly, Category="Input")
+	TObjectPtr<UInputAction> Input_Interact;
+	
+	UPROPERTY(VisibleAnywhere, Category="Component")
+	TObjectPtr<UIgnisInteractionComp> InteractionComp;
 	
 };
 
