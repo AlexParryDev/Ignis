@@ -3,8 +3,8 @@
 
 #include "IgnisInteractionComp.h"
 
-#include "IgnisGameTypes.h"
-#include "IgnisInteractionInterface.h"
+#include "Core/IgnisGameTypes.h"
+#include "Interfaces/IgnisInteractionInterface.h"
 #include "Engine/OverlapResult.h"
 #include "Player/IgnisPlayerController.h"
 

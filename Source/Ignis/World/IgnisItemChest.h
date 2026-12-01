@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "IgnisInteractionInterface.h"
+#include "Interfaces/IgnisInteractionInterface.h"
 #include "GameFramework/Actor.h"
 #include "IgnisItemChest.generated.h"
 
