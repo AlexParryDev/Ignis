@@ -22,17 +22,11 @@ void UIgnisInteractionComp::Interact() const
 	}
 }
 
-void UIgnisInteractionComp::BeginPlay()
-{
-	Super::BeginPlay();
-	
-}
-
-
-
 void UIgnisInteractionComp::TickComponent(float DeltaTime, ELevelTick TickType,FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	
+	//finds best actor to interact with
 	const APlayerController* PC = Cast<AIgnisPlayerController>(GetOwner());
 	if (!PC || !PC->GetPawn())
 	{

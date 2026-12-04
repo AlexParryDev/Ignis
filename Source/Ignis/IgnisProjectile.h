@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/IgnisGameTypes.h"
 #include "GameFramework/Actor.h"
 #include "IgnisProjectile.generated.h"
 
@@ -32,10 +33,16 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category="Components")
 	TObjectPtr<UProjectileMovementComponent> ProjectileMovementComponent;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Projectile")
+	EIgnisElement Element = EIgnisElement::None;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Projectile")
+	float Damage = 10.f;
+	
 	UPROPERTY(EditDefaultsOnly, Category="Effects")
 	TObjectPtr<UNiagaraSystem> ExplosionEffect;
 	
 	UFUNCTION()
 	void OnActorHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
-	
+
 };

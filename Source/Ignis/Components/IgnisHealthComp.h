@@ -20,18 +20,26 @@ public:
 	void Heal(float Amount);
 
 	UFUNCTION(BlueprintCallable, Category = "Health")
-	void TakeDamage(float Amount);
+	void Damage(AActor* DamagedActor, float Damage, const UDamageType* DamageType,AController* InstigatedBy, AActor* DamageCauser);
 
 	UFUNCTION(BlueprintPure, Category = "Health")
-	float GetHealth() const { return Health; }
+	float GetHealth() const
+	{
+		return Health;
+	}
 
 	UFUNCTION(BlueprintPure, Category = "Health")
-	bool IsDead() const { return Health <= 0.f; }
+	bool IsDead() const
+	{
+		return Health <= 0.f;
+	}
 
 	UFUNCTION(BlueprintPure, Category = "Health")
-	bool IsFullHealth() const { return FMath::IsNearlyEqual(Health, MaxHealth); }
-
-	// UI and gameplay code can listen to these
+	bool IsFullHealth() const
+	{
+		return FMath::IsNearlyEqual(Health, MaxHealth);
+	}
+	
 	UPROPERTY(BlueprintAssignable)
 	FOnHealthChanged OnHealthChanged;
 
@@ -43,7 +51,6 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Health")
 	float MaxHealth = 100.f;
-
-private:
+	
 	float Health = 0.f;
 };

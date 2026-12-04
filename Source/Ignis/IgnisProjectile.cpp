@@ -6,14 +6,16 @@
 #include "NiagaraComponent.h"
 #include "Components/SphereComponent.h"
 #include "NiagaraFunctionLibrary.h"
+#include "Core/IgnisGameTypes.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "Interfaces/IgnisReactiveInterface.h"
 
 AIgnisProjectile::AIgnisProjectile()
 {
 	SphereComponent = CreateDefaultSubobject<USphereComponent>(TEXT("SphereComp"));
 	RootComponent = SphereComponent;
-	SphereComponent->SetSphereRadius(16.0f);
+	SphereComponent->SetSphereRadius(8.0f);
 	SphereComponent->SetCollisionProfileName("Projectile");
 
 	LoopedNiagaraComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("LoopedNiagaraComp"));
@@ -32,15 +34,21 @@ void AIgnisProjectile::PostInitializeComponents()
 	SphereComponent->IgnoreActorWhenMoving(GetInstigator(), true);
 }
 
-void AIgnisProjectile::OnActorHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
-	FVector NormalImpulse, const FHitResult& Hit)
+void AIgnisProjectile::OnActorHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,FVector NormalImpulse, const FHitResult& Hit)
 {
-	//create own damage type
-	TSubclassOf<UDamageType> DmgTypeClass = UDamageType::StaticClass();
-	
-	UGameplayStatics::ApplyDamage(OtherActor, 10.f, GetInstigatorController(), this, DmgTypeClass);
+	if (OtherActor && OtherActor != GetInstigator())
+	{
+		//normal damage
+		UGameplayStatics::ApplyPointDamage(OtherActor, Damage, GetVelocity().GetSafeNormal(), Hit,GetInstigatorController(), this, UDamageType::StaticClass());
+		
+		//elementdamage
+		if (Element != EIgnisElement::None && OtherActor->Implements<UIgnisReactiveInterface>())
+		{
+			//IIgnisReactiveInterface::Execute_React();
+		}
+	}
 
 	UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ExplosionEffect, GetActorLocation());
-
 	Destroy();
 }
+

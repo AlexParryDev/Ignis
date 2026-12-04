@@ -14,7 +14,6 @@ class IGNIS_API UIgnisInteractionComp : public UActorComponent
 
 public:
 	UIgnisInteractionComp();
-	virtual void BeginPlay() override;
 	void Interact() const;
 
 protected:
