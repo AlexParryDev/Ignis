@@ -7,6 +7,8 @@
 #include "GameFramework/Character.h"
 #include "IgnisPlayerCharacter.generated.h"
 
+class UIgnisPowerComp;
+class UIgnisHealthComp;
 struct FInputActionValue;
 class UInputAction;
 class UCameraComponent;
@@ -34,6 +36,11 @@ public:
 	TObjectPtr<UCameraComponent> CameraComp;
 	UPROPERTY(VisibleAnywhere, Category = "Component")
 	TObjectPtr<USpringArmComponent> SpringArmComp;
+	UPROPERTY(VisibleAnywhere, Category = "Component")
+	TObjectPtr<UIgnisHealthComp> HealthComp;
+	UPROPERTY(VisibleAnywhere, Category = "Component")
+	TObjectPtr<UIgnisPowerComp> PowerComp;
+	
 	UPROPERTY(EditDefaultsOnly, Category="Input")
 	TObjectPtr<UInputAction> Input_Move;
 	UPROPERTY(EditDefaultsOnly, Category="Input")

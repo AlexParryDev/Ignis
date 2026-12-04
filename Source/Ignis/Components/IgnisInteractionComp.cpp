@@ -16,9 +16,9 @@ UIgnisInteractionComp::UIgnisInteractionComp()
 
 void UIgnisInteractionComp::Interact() const
 {
-	if (IIgnisInteractionInterface* InteractInterface = Cast<IIgnisInteractionInterface>(SelectedActor))
+	if (SelectedActor)
 	{
-		InteractInterface->Interact();
+		IIgnisInteractionInterface::Execute_Interact(SelectedActor);
 	}
 }
 
@@ -34,7 +34,7 @@ void UIgnisInteractionComp::TickComponent(float DeltaTime, ELevelTick TickType,F
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	const APlayerController* PC = Cast<AIgnisPlayerController>(GetOwner());
-	if(PC==nullptr)
+	if (!PC || !PC->GetPawn())
 	{
 		return;
 	}
@@ -55,7 +55,7 @@ void UIgnisInteractionComp::TickComponent(float DeltaTime, ELevelTick TickType,F
 			continue;
 		}
 		FVector OverlapLocation = Overlap.GetActor()->GetActorLocation();
-		DrawDebugBox(GetWorld(), OverlapLocation, FVector(50.0f), FColor::Red);
+		DrawDebugBox(GetWorld(), OverlapLocation, FVector(60.0f), FColor::Red);
 		FVector OverlapDirection = (OverlapLocation-Center).GetSafeNormal();
 		float DotResult = FVector::DotProduct(OverlapDirection, PC->GetControlRotation().Vector());
 		FString DebugString = FString::Printf(TEXT("DotResult: %f"), DotResult);

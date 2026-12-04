@@ -5,6 +5,8 @@
 
 #include "Camera/CameraComponent.h"
 #include "Components/IgnisCharMovComp.h"
+#include "Components/IgnisHealthComp.h"
+#include "Components/IgnisPowerComp.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 
@@ -30,6 +32,9 @@ AIgnisPlayerCharacter::AIgnisPlayerCharacter(const FObjectInitializer& ObjectIni
 	bUseControllerRotationRoll = false;
 	
 	JumpMaxCount = 1; // potentially change to double jump
+	
+	HealthComp = CreateDefaultSubobject<UIgnisHealthComp>(TEXT("HealthComp"));
+	PowerComp = CreateDefaultSubobject<UIgnisPowerComp>(TEXT("PowerComp"));
 }
 
 void AIgnisPlayerCharacter::Move(const FVector2D& Input)
