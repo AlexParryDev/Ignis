@@ -23,7 +23,8 @@ class IGNIS_API AIgnisPlayerCharacter : public ACharacter
 
 public:
 	AIgnisPlayerCharacter(const FObjectInitializer& ObjectInitializer);
-	
+	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator,AActor* DamageCauser) override;
+
 	// Called by the PlayerController
 	void Move(const FVector2D& Input);
 	void Look(const FVector2D& Input);
@@ -36,7 +37,7 @@ public:
 	TObjectPtr<UCameraComponent> CameraComp;
 	UPROPERTY(VisibleAnywhere, Category = "Component")
 	TObjectPtr<USpringArmComponent> SpringArmComp;
-	UPROPERTY(VisibleAnywhere, Category = "Component")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Component")
 	TObjectPtr<UIgnisHealthComp> HealthComp;
 	UPROPERTY(VisibleAnywhere, Category = "Component")
 	TObjectPtr<UIgnisPowerComp> PowerComp;

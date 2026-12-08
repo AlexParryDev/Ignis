@@ -37,6 +37,15 @@ AIgnisPlayerCharacter::AIgnisPlayerCharacter(const FObjectInitializer& ObjectIni
 	PowerComp = CreateDefaultSubobject<UIgnisPowerComp>(TEXT("PowerComp"));
 }
 
+float AIgnisPlayerCharacter::TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser)
+{
+	float ActualDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+	
+	HealthComp->ApplyHealthChange(-ActualDamage);
+
+	return ActualDamage;
+}
+
 void AIgnisPlayerCharacter::Move(const FVector2D& Input)
 {
 	if (!Controller)
