@@ -44,7 +44,7 @@ void AIgnisProjectile::OnActorHit(UPrimitiveComponent* HitComponent, AActor* Oth
 		//elementdamage
 		if (Element != EIgnisElement::None && OtherActor->Implements<UIgnisReactiveInterface>())
 		{
-			//IIgnisReactiveInterface::Execute_React();
+			IIgnisReactiveInterface::Execute_React(OtherActor, Element, GetInstigator());
 		}
 	}
 

@@ -31,7 +31,8 @@ void AIgnisPlayerController::SetupInputComponent()
 		EnhancedInputComp->BindAction(JumpAction, ETriggerEvent::Completed, this, &AIgnisPlayerController::HandleJumpCompleted);
 		EnhancedInputComp->BindAction(RunAction, ETriggerEvent::Started, this, &AIgnisPlayerController::HandleRunStarted);
 		EnhancedInputComp->BindAction(RunAction, ETriggerEvent::Completed, this, &AIgnisPlayerController::HandleRunCompleted);
-		EnhancedInputComp->BindAction(Input_Interact, ETriggerEvent::Triggered, this, &AIgnisPlayerController::StartInteract);
+		EnhancedInputComp->BindAction(InteractAction, ETriggerEvent::Triggered, this, &AIgnisPlayerController::StartInteract);
+		EnhancedInputComp->BindAction(ShootAction, ETriggerEvent::Started, this, &AIgnisPlayerController::HandleShootStarted);
 	}
 }
 
@@ -86,6 +87,14 @@ void AIgnisPlayerController::HandleRunCompleted()
 void AIgnisPlayerController::StartInteract()
 {
 	InteractionComp->Interact();
+}
+
+void AIgnisPlayerController::HandleShootStarted()
+{
+	if (AIgnisPlayerCharacter* IgnisCharacter = GetIgnisCharacter())
+	{
+		IgnisCharacter->ShootProjectile();
+	}
 }
 
 AIgnisPlayerCharacter* AIgnisPlayerController::GetIgnisCharacter() const

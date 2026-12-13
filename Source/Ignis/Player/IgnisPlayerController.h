@@ -33,6 +33,7 @@ private:
 	void HandleRunStarted();
 	void HandleRunCompleted();
 	void StartInteract();
+	void HandleShootStarted();
 
 	AIgnisPlayerCharacter* GetIgnisCharacter() const;
 
@@ -52,7 +53,10 @@ private:
 	TObjectPtr<UInputAction> RunAction;
 	
 	UPROPERTY(EditDefaultsOnly, Category="Input")
-	TObjectPtr<UInputAction> Input_Interact;
+	TObjectPtr<UInputAction> InteractAction;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<UInputAction> ShootAction;
 	
 	UPROPERTY(VisibleAnywhere, Category="Component")
 	TObjectPtr<UIgnisInteractionComp> InteractionComp;

@@ -8,19 +8,16 @@ UIgnisHealthComp::UIgnisHealthComp()
 	PrimaryComponentTick.bCanEverTick = false; // nothing to update each frame
 }
 
-void UIgnisHealthComp::BeginPlay()
-{
-	Super::BeginPlay();
-}
-
 void UIgnisHealthComp::ApplyHealthChange(float ValueChange)
 {
 	float OldHealth = Attributes.Health;
+	float MaxHealth = GetDefault<UIgnisHealthComp>()->Attributes.Health;
+	Attributes.Health = FMath::Clamp(Attributes.Health + ValueChange, 0.0f, MaxHealth);
 	
-	Attributes.Health += ValueChange;
-
-	OnHealthChanged.Broadcast(Attributes.Health, OldHealth);
-
-	UE_LOG(LogTemp, Log, TEXT("New Health: %f"), Attributes.Health);
+	if (!FMath::IsNearlyEqual(OldHealth, Attributes.Health))
+	{
+		OnHealthChanged.Broadcast(Attributes.Health, OldHealth);//only broadcast if there is a change between old health and new health
+		UE_LOG(LogTemp, Log, TEXT("New Health: %f, Max Health: %f"), Attributes.Health, MaxHealth);
+	}
 }
 

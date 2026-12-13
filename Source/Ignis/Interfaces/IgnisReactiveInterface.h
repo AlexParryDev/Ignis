@@ -18,5 +18,5 @@ class IGNIS_API IIgnisReactiveInterface
 
 public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Element")
-	void React();
+	void React(EIgnisElement Element, AActor* Actor);
 };

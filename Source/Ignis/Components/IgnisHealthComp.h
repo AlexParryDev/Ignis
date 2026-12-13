@@ -16,7 +16,6 @@ struct FIgnisAttributeSet
 	FIgnisAttributeSet()
 		: Health(100.0f) {}
 	
-
 	UPROPERTY(BlueprintReadOnly)
 	float Health;
 };
@@ -32,36 +31,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Health")
 	void ApplyHealthChange(float ValueChange);
 
-	UFUNCTION(BlueprintPure, Category = "Health")
-	float GetHealth() const
-	{
-		return Attributes.Health;
-	}
-
-	UFUNCTION(BlueprintPure, Category = "Health")
-	bool IsDead() const
-	{
-		return Attributes.Health <= 0.f;
-	}
-
-	UFUNCTION(BlueprintPure, Category = "Health")
-	bool IsFullHealth() const
-	{
-		return FMath::IsNearlyEqual(Attributes.Health, MaxHealth);
-	}
-	
 	UPROPERTY(BlueprintAssignable)
 	FOnHealthChanged OnHealthChanged;
 
-	UPROPERTY(BlueprintAssignable)
-	FOnDied OnDied;
 
 protected:
-	virtual void BeginPlay() override;
-
-	UPROPERTY(EditDefaultsOnly, Category = "Health")
-	float MaxHealth = 100.f;
-	
 	UPROPERTY(BlueprintReadOnly, Category="Attributes")
 	FIgnisAttributeSet Attributes;
 };
