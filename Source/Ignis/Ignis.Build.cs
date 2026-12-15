@@ -14,6 +14,8 @@ public class Ignis : ModuleRules
 
 		PublicIncludePaths.Add("Ignis");
 		
+		OptimizeCode = CodeOptimization.Never;//temp as benabledebugdraw is not available due to compiler optimizations
+		
 		// Uncomment if you are using Slate UI
 		// PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
 		

@@ -21,8 +21,6 @@ AIgnisPlayerCharacter::AIgnisPlayerCharacter(const FObjectInitializer& ObjectIni
 	SpringArmComp->SetupAttachment(RootComponent);
 	SpringArmComp->TargetArmLength = 700.f;
 	SpringArmComp->bUsePawnControlRotation = true;
-	SpringArmComp->SetRelativeRotation(FRotator(-45.f, 0.f, 0.f));
-	SpringArmComp->bDoCollisionTest = true;
 	
 	CameraComp = CreateDefaultSubobject<UCameraComponent>(TEXT("CameraComp"));
 	CameraComp->SetupAttachment(SpringArmComp);
