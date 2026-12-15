@@ -60,8 +60,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Projectile")
 	FName WeaponSocketName = TEXT("WeaponRSocket");
 	bool CanShootProjectile() const;
-	FVector GetAimPoint() const;
+	FRotator GetTargetRotation(FVector SpawnLocation);
 	
 	UFUNCTION()
 	void OnHealthChanged(float NewHealth, float OldHealth);
+	
 };

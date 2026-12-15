@@ -11,6 +11,10 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 
+TAutoConsoleVariable<float> CVarProjectileAdjustmentDebugDrawing(TEXT("ignis.projectile.DebugDraw"), 0.0f,
+	TEXT("Enable projectile aim adjustment debug rendering. (0 = off, > 0 is duration)"),
+	ECVF_Cheat);
+
 
 AIgnisPlayerCharacter::AIgnisPlayerCharacter(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.SetDefaultSubobjectClass<UIgnisCharMovComp>(ACharacter::CharacterMovementComponentName))
@@ -84,29 +88,15 @@ void AIgnisPlayerCharacter::ShootProjectile()
 	{
 		return;
 	}
-
-	// Spawn at the weapon socket
-	FVector SpawnLocation;
-	if (GetMesh()->DoesSocketExist(WeaponSocketName))
-	{
-		SpawnLocation = GetMesh()->GetSocketLocation(WeaponSocketName);
-	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Socket %s not found"), *WeaponSocketName.ToString());
-	}
-
-	const FVector Direction = (GetAimPoint() - SpawnLocation).GetSafeNormal();
-
-	// Turn the character to face the shot
-	SetActorRotation(FRotator(0.f, Direction.Rotation().Yaw, 0.f));
-
+	
+	FVector SpawnLocation = GetMesh()->GetSocketLocation(WeaponSocketName);
+	
 	FActorSpawnParameters SpawnParams;
-	SpawnParams.Owner = this;
-	SpawnParams.Instigator = this; 
+	SpawnParams.Instigator = this;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AActor*Projectile = GetWorld()->SpawnActor<AActor>(ProjectileClass, SpawnLocation, GetTargetRotation(SpawnLocation), SpawnParams);
 
-	GetWorld()->SpawnActor<AIgnisProjectile>(ProjectileClass, SpawnLocation, Direction.Rotation(), SpawnParams);
+	MoveIgnoreActorAdd(Projectile);
 }
 
 UIgnisCharMovComp* AIgnisPlayerCharacter::GetIgnisCharMovComp() const
@@ -120,9 +110,52 @@ bool AIgnisPlayerCharacter::CanShootProjectile() const
 	return true;
 }
 
-FVector AIgnisPlayerCharacter::GetAimPoint() const
+FRotator AIgnisPlayerCharacter::GetTargetRotation(FVector SpawnLocation)
 {
-	return FVector::ZeroVector;
+	UWorld* World = GetWorld();
+	FVector EyeLocation = CameraComp->GetComponentLocation();
+	FRotator EyeRotation = GetControlRotation();
+
+	FVector TraceEnd = EyeLocation + (EyeRotation.Vector() * 5000.0f);
+
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(this);
+
+	FVector AdjustTargetLocation;
+	FHitResult Hit;
+	if (World->LineTraceSingleByChannel(Hit, EyeLocation, TraceEnd, COLLISION_PROJECTILE, QueryParams))
+	{
+		AdjustTargetLocation = Hit.Location;
+	}
+	else
+	{
+		//if trace hits nothing use the trace end 
+		AdjustTargetLocation = TraceEnd;
+	}
+
+	FRotator SpawnRotation = (AdjustTargetLocation - SpawnLocation).Rotation();
+	
+	//debug draw projectile traces
+#if !UE_BUILD_SHIPPING
+	float DebugDrawDuration = CVarProjectileAdjustmentDebugDrawing.GetValueOnGameThread();
+	if (DebugDrawDuration > 0.0f)
+	{
+		// the hit location or trace end
+		DrawDebugBox(World, AdjustTargetLocation, FVector(20.0f), FColor::Green, false, DebugDrawDuration);
+
+		// adjustment line trace
+		DrawDebugLine(World, EyeLocation, TraceEnd, FColor::Green, false, DebugDrawDuration);
+
+		// New projectile path
+		DrawDebugLine(World, SpawnLocation,AdjustTargetLocation, FColor::Yellow, false, DebugDrawDuration);
+
+		// the original path of the projectile
+		DrawDebugLine(World, SpawnLocation, SpawnLocation + (GetControlRotation().Vector() * 5000.0f), FColor::Purple,
+			false, DebugDrawDuration);
+	}
+#endif
+	
+	return SpawnRotation;
 }
 
 void AIgnisPlayerCharacter::OnHealthChanged(float NewHealth, float OldHealth)
