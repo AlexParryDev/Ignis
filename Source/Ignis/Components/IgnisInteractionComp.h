@@ -15,13 +15,17 @@ class IGNIS_API UIgnisInteractionComp : public UActorComponent
 public:
 	UIgnisInteractionComp();
 	void Interact() const;
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Interaction")
 	float InteractionRadius = 300.f;
+	UPROPERTY(EditDefaultsOnly, Category="Interaction")
+	float DistanceToWeightScale = 2.0f;
+	UPROPERTY(EditDefaultsOnly, Category="Interaction")
+	float DirectionWeightScale = 1.0f;
 	UPROPERTY()
 	TObjectPtr<AActor> SelectedActor;
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 	
 };
