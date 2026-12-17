@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "Interfaces/IgnisInteractionInterface.h"
 #include "GameFramework/Actor.h"
-#include "IgnisItemChest.generated.h"
+#include "IgnisChest.generated.h"
 
 class UStaticMeshComponent;
 
